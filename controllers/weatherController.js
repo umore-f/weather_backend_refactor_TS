@@ -6,7 +6,7 @@ const { Op, where } = require("sequelize");
 const { City, DailyWeather, HoursForecast } = require("../models");
 const dayjs = require('dayjs');
 const {
-  isEmptyValue,
+  // isEmptyValue,
   filterOutliersByMaxDeviation,
   get_yesterday_formatted,
 } = require("../utils/helpers");

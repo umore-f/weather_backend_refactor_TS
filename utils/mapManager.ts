@@ -1,37 +1,70 @@
 
 // ti小时天气api
 const { raw } = require("express");
-
-function mapTiWeatherDataHours(rawData, options = {}) {
+interface daysValuesInterface {
+  temperatureMax: number,
+  temperatureMin: number,
+  humidityAvg: number,
+  windSpeedAvg: number,
+  windDirectionAvg: number,
+  windGustAvg: number,
+  rainAccumulationAvg: number,
+  precipitationProbabilityAvg: number,
+  pressureSeaLevelAvg: number,
+  cloudCoverAvg: number,
+  visibilityAvg: number,
+  uvIndexAvg: number,
+  dewPointAvg: number,
+  sunriseTime: string,
+  sunsetTime: string,
+}
+interface hourValuesInterface {
+    temperature:number,
+    humidity:number,
+    windSpeed:number,
+    windDirection:number,
+    rainAccumulation:number,
+    precipitationProbability:number,
+    pressureSeaLevel:number,
+    cloudCover:number,
+    visibility:number,
+    uvIndex:number,
+    dewPoint:number,
+    temperatureApparent:number,
+    windGust:number,
+}
+interface rawDataDaysInterface {
+  time: string,
+  values: daysValuesInterface
+}
+interface rawDataHoursInterface {
+  time: string,
+  values: hourValuesInterface
+}
+interface optionsInterface {
+  city: string,
+  lat: string,
+  lon: string,
+  source: string,
+  is_valid: number,
+}
+function mapTiWeatherDataHours(rawData:rawDataHoursInterface, options:optionsInterface) {
   const { time, values } = rawData;
-  const {
-    city = null,
-    lat = null,
-    lon = null,
-    source = null,
-    is_valid = 1,
-
-  } = options;
-  // 计算总降水量（累积值）
-  const precipitation =
-    (values.rainAccumulation || 0) +
-    (values.snowAccumulation || 0) +
-    (values.sleetAccumulation || 0);
-
   return {
     id: null,
-    city,
-    source,
+    city: options.city,
+    source: options.source,
+    lat: options.lat,
+    lon: options.lon,
+    is_valid: options.is_valid,
     forecast_time: new Date(time).toLocaleString("zh-CN", {
       timeZone: "Asia/Shanghai",
     }),
-    lat,
-    lon,
     temperature: values.temperature,
     humidity: values.humidity,
     wind_speed: values.windSpeed,
     wind_direction: values.windDirection,
-    precipitation,
+    precipitation: values.rainAccumulation,
     precipitation_probability: values.precipitationProbability,
     pressure: values.pressureSeaLevel,
     cloud_cover: values.cloudCover,
@@ -40,54 +73,86 @@ function mapTiWeatherDataHours(rawData, options = {}) {
     dew: values.dewPoint,
     feelslike: values.temperatureApparent,
     wind_gust: values.windGust,
-    is_valid,
   };
 }
-function mapTiWeatherDataDays0(rawData, options = {}) {
+function mapTiWeatherDataDays0(rawData: rawDataDaysInterface, options: optionsInterface){
   const { time, values } = rawData;
-  const {
-    city = null,
-    lat = null,
-    lon = null,
-    source = null,
-    is_valid = 1,
-    type = 0
-  } = options;
-
-  // 计算总降水量（累积值），根据你的业务需求调整
-  const precipitation =
-    (values.rainAccumulationAvg || 0) +
-    (values.snowAccumulationAvg || 0) +
-    (values.sleetIntensityAvg || 0);
-
   return {
+    // 配置项
     id: null,
-    city,
-    source,
+    city: options.city,
+    source: options.source,
+    lat: options.lat,
+    lon: options.lon,
+    is_valid: options.is_valid,
+    type: 0,
+
     forecast_time: new Date(time).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" }).split('T')[0],
-    lat,
-    lon,
+
     temp_max: values.temperatureMax,
     temp_min: values.temperatureMin,
-    temp: (values.temperatureMax + values.temperatureMin)/2,
+    temp: (values.temperatureMax + values.temperatureMin) / 2,
     humidity: values.humidityAvg,
     wind_speed: values.windSpeedAvg,
     wind_direction: values.windDirectionAvg,
     wind_gust: values.windGustAvg,
-    precip: precipitation,
+    precip: values.rainAccumulationAvg,
     precip_prob: values.precipitationProbabilityAvg,
     pressure: values.pressureSeaLevelAvg,
     cloud_cover: values.cloudCoverAvg,
     visibility: values.visibilityAvg,
     uv_index: values.uvIndexAvg,
     dew: values.dewPointAvg,
-    is_valid,
-    sunrise: new Date(values.sunriseTime).toLocaleString("zh-CN", {timeZone: "Asia/Shanghai",}),
-    sunset: new Date(values.sunsetTime).toLocaleString("zh-CN", {timeZone: "Asia/Shanghai",}),
-    weather_text: null,
-    type
+
+    sunrise: new Date(values.sunriseTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
+    sunset: new Date(values.sunsetTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
   };
 }
+// function mapTiWeatherDataDays0<T extends RequiredReturnDataDaysInterface>(rawData: T, options = {}): T {
+//   const { time, values } = rawData;
+//   const {
+//     city = null,
+//     lat = null,
+//     lon = null,
+//     source = null,
+//     is_valid = 1,
+//     type = 0
+//   } = options;
+
+//   // 计算总降水量（累积值），根据你的业务需求调整
+//   const precipitation =
+//     (values.rainAccumulationAvg || 0) +
+//     (values.snowAccumulationAvg || 0) +
+//     (values.sleetIntensityAvg || 0);
+
+//   return {
+//     id: null,
+//     city,
+//     source,
+//     forecast_time: new Date(time).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" }).split('T')[0],
+//     lat,
+//     lon,
+//     temp_max: values.temperatureMax,
+//     temp_min: values.temperatureMin,
+//     temp: (values.temperatureMax + values.temperatureMin) / 2,
+//     humidity: values.humidityAvg,
+//     wind_speed: values.windSpeedAvg,
+//     wind_direction: values.windDirectionAvg,
+//     wind_gust: values.windGustAvg,
+//     precip: precipitation,
+//     precip_prob: values.precipitationProbabilityAvg,
+//     pressure: values.pressureSeaLevelAvg,
+//     cloud_cover: values.cloudCoverAvg,
+//     visibility: values.visibilityAvg,
+//     uv_index: values.uvIndexAvg,
+//     dew: values.dewPointAvg,
+//     is_valid,
+//     sunrise: new Date(values.sunriseTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
+//     sunset: new Date(values.sunsetTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
+//     weather_text: null,
+//     type
+//   };
+// }
 function mapTiWeatherDataDays1(rawData, options = {}) {
   const { time, values } = rawData;
   const {
@@ -114,7 +179,7 @@ function mapTiWeatherDataDays1(rawData, options = {}) {
     lon,
     temp_max: values.temperatureMax,
     temp_min: values.temperatureMin,
-    temp: (Number(values.temperatureMax) + Number(values.temperatureMin))/2,
+    temp: (Number(values.temperatureMax) + Number(values.temperatureMin)) / 2,
     humidity: values.humidityAvg,
     wind_speed: values.windSpeedAvg,
     wind_direction: values.windDirectionAvg,
@@ -127,8 +192,8 @@ function mapTiWeatherDataDays1(rawData, options = {}) {
     uv_index: values.uvIndexAvg,
     dew: values.dewPointAvg,
     is_valid,
-    sunrise: new Date(values.sunriseTime).toLocaleString("zh-CN", {timeZone: "Asia/Shanghai",}),
-    sunset: new Date(values.sunsetTime).toLocaleString("zh-CN", {timeZone: "Asia/Shanghai",}),
+    sunrise: new Date(values.sunriseTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
+    sunset: new Date(values.sunsetTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
     weather_text: null,
     type,
   };
@@ -168,7 +233,7 @@ function mapHfWeatherDataHours(rawData, options = {}) {
   };
 }
 function mapHfWeatherDataDays0(rawData, options = {}) {
-    const {
+  const {
     city = null,
     lat = null,
     lon = null,
@@ -185,7 +250,7 @@ function mapHfWeatherDataDays0(rawData, options = {}) {
     lon,
     temp_max: rawData.tempMax,
     temp_min: rawData.tempMin,
-    temp: (Number(rawData.tempMax) + Number(rawData.tempMin))/2,
+    temp: (Number(rawData.tempMax) + Number(rawData.tempMin)) / 2,
     humidity: rawData.humidity,
     // wind_speed: rawData.windSpeedDay,
     // wind_direction: rawData.wind360Day,
@@ -202,11 +267,11 @@ function mapHfWeatherDataDays0(rawData, options = {}) {
     sunrise: rawData.sunrise,
     sunset: rawData.sunset,
     // weather_text: rawData.textDay,
-    type 
+    type
   };
 }
 function mapHfWeatherDataDays1(rawData, options = {}) {
-    const {
+  const {
     city = null,
     lat = null,
     lon = null,
@@ -223,7 +288,7 @@ function mapHfWeatherDataDays1(rawData, options = {}) {
     lon,
     temp_max: rawData.tempMax,
     temp_min: rawData.tempMin,
-    temp: (Number(rawData.tempMax) + Number(rawData.tempMin))/2,
+    temp: (Number(rawData.tempMax) + Number(rawData.tempMin)) / 2,
     humidity: rawData.humidity,
     wind_speed: rawData.windSpeedDay,
     wind_direction: rawData.wind360Day,
@@ -239,7 +304,7 @@ function mapHfWeatherDataDays1(rawData, options = {}) {
     sunrise: rawData.sunrise,
     sunset: rawData.sunset,
     weather_text: rawData.textDay,
-    type 
+    type
   };
 }
 
@@ -324,7 +389,7 @@ module.exports = {
   mapHfWeatherDataHours,
   mapTiWeatherDataHours,
   mapTiWeatherDataDays0,
-  mapTiWeatherDataDays1, 
+  mapTiWeatherDataDays1,
   mapHfWeatherDataDays0,
   mapHfWeatherDataDays1,
   mapVcWeatherDataDays0,

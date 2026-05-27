@@ -18,16 +18,19 @@ function get_yesterday_formatted() {
   return `${year}-${month}-${day}`;
 }
 // 判断空值工具函数
-function isEmptyValue(value) {
-  return value === null || value === undefined || value === '' || (typeof value === 'number' && isNaN(value));
-}
+// function isEmptyValue(value) {
+//   return value === null || value === undefined || value === '' || (typeof value === 'number' && isNaN(value));
+// }
 
 
 // 计算加权平均值
-function weightedAverage(values, weights) {
+function weightedAverage(values:number[], weights:number[]):number {
+  if (values.length !== weights.length) {
+    throw new Error('传入值数组和权重数组长度必须相等');
+  }
   const sumWeight = weights.reduce((a, b) => a + b, 0);
   if (sumWeight === 0) return values.reduce((a, b) => a + b, 0) / values.length;
-  return +(values.reduce((sum, v, i) => sum + v * weights[i], 0) / sumWeight).toFixed(2);
+  return +(values.reduce((sum, v, i) => sum + v * weights[i]!, 0) / sumWeight).toFixed(2);
 }
 
 /**
@@ -36,7 +39,7 @@ function weightedAverage(values, weights) {
  * @param {number} maxError - 最大可接受误差，当 error >= maxError 时得 0 分
  * @returns {number} 分数（0-100，保留两位小数）
  */
-function fieldErrorToScore(error, maxError) {
+function fieldErrorToScore(error:number, maxError:number):number {
   if (maxError <= 0) return error === 0 ? 100 : 0;
   if (error >= maxError) return 0;
   if (error <= 0) return 100;
@@ -51,7 +54,7 @@ function fieldErrorToScore(error, maxError) {
  * @param {number} steepness - 衰减陡峭程度，默认 5。值越大，小误差得分下降越快
  * @returns {number} 分数（0-100，保留两位小数）
  */
-function fieldErrorToScoreExp(error, maxError, steepness = 5) {
+function fieldErrorToScoreExp(error:number, maxError:number, steepness = 5):number {
   if (maxError <= 0) return error === 0 ? 100 : 0;
   if (error >= maxError) return 0;
   if (error <= 0) return 100;
@@ -60,7 +63,7 @@ function fieldErrorToScoreExp(error, maxError, steepness = 5) {
 }
 module.exports = { 
   getYesterdayFormatted, 
-  isEmptyValue, 
+  // isEmptyValue, 
   get_yesterday_formatted, 
   weightedAverage,
   fieldErrorToScore,
