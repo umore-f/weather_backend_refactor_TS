@@ -49,7 +49,7 @@ interface optionsInterface {
   is_valid: number,
 }
 function mapTiWeatherDataHours(rawData:rawDataHoursInterface, options:optionsInterface) {
-  const { time, values } = rawData;
+  const { values } = rawData;
   return {
     id: null,
     city: options.city,
@@ -57,7 +57,7 @@ function mapTiWeatherDataHours(rawData:rawDataHoursInterface, options:optionsInt
     lat: options.lat,
     lon: options.lon,
     is_valid: options.is_valid,
-    forecast_time: new Date(time).toLocaleString("zh-CN", {
+    forecast_time: new Date(rawData.time).toLocaleString("zh-CN", {
       timeZone: "Asia/Shanghai",
     }),
     temperature: values.temperature,
@@ -153,71 +153,63 @@ function mapTiWeatherDataDays0(rawData: rawDataDaysInterface, options: optionsIn
 //     type
 //   };
 // }
-function mapTiWeatherDataDays1(rawData, options = {}) {
+function mapTiWeatherDataDays1(rawData:rawDataDaysInterface, options:optionsInterface) {
   const { time, values } = rawData;
-  const {
-    city = null,
-    lat = null,
-    lon = null,
-    source = null,
-    is_valid = 1,
-    type = 1
-  } = options;
-
-  // 计算总降水量
-  const precipitation =
-    (values.rainAccumulationAvg || 0) +
-    (values.snowAccumulationAvg || 0) +
-    (values.sleetIntensityAvg || 0);
-
-  return {
+    return {
+    // 配置项
     id: null,
-    city,
-    source,
-    forecast_time: new Date(time).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" }),
-    lat,
-    lon,
+    city: options.city,
+    source: options.source,
+    lat: options.lat,
+    lon: options.lon,
+    is_valid: options.is_valid,
+    type: 1,
+
+    forecast_time: new Date(time).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" }).split('T')[0],
+
     temp_max: values.temperatureMax,
     temp_min: values.temperatureMin,
-    temp: (Number(values.temperatureMax) + Number(values.temperatureMin)) / 2,
+    temp: (values.temperatureMax + values.temperatureMin) / 2,
     humidity: values.humidityAvg,
     wind_speed: values.windSpeedAvg,
     wind_direction: values.windDirectionAvg,
     wind_gust: values.windGustAvg,
-    precip: precipitation,
+    precip: values.rainAccumulationAvg,
     precip_prob: values.precipitationProbabilityAvg,
     pressure: values.pressureSeaLevelAvg,
     cloud_cover: values.cloudCoverAvg,
     visibility: values.visibilityAvg,
     uv_index: values.uvIndexAvg,
     dew: values.dewPointAvg,
-    is_valid,
+
     sunrise: new Date(values.sunriseTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
     sunset: new Date(values.sunsetTime).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", }),
-    weather_text: null,
-    type,
   };
 }
 
 
 // 和风天气API映射
-
-function mapHfWeatherDataHours(rawData, options = {}) {
-  const {
-    city = null,
-    lat = null,
-    lon = null,
-    source = null,
-    is_valid = 1,
-  } = options;
-
+interface HF_hourValuesInterface {
+    obsTime:string,
+    temp:string,
+    humidity:string,
+    windSpeed:string,
+    wind360:string,
+    precip:string,
+    pop:string,
+    pressure:string,
+    cloud:string,
+    dew:string,
+}
+function mapHfWeatherDataHours(rawData:HF_hourValuesInterface, options:optionsInterface) {
   return {
     id: null,
-    city,
-    source,
-    forecast_time: rawData.fxTime,
-    lat,
-    lon,
+    city: options.city,
+    source: options.source,
+    lat: options.lat,
+    lon: options.lon,
+    is_valid: options.is_valid,
+    forecast_time: rawData.obsTime,
     temperature: rawData.temp,
     humidity: rawData.humidity,
     wind_speed: rawData.windSpeed,
@@ -227,58 +219,30 @@ function mapHfWeatherDataHours(rawData, options = {}) {
     pressure: rawData.pressure,
     cloud_cover: rawData.cloud,
     dew: rawData.dew,
-    is_valid,
-    visibility: null,
-    uv_index: null,
   };
 }
-function mapHfWeatherDataDays0(rawData, options = {}) {
-  const {
-    city = null,
-    lat = null,
-    lon = null,
-    source = null,
-    is_valid = 1,
-    type = 0
-  } = options;
+
+function mapHfWeatherDataDays0(rawData, options:optionsInterface) {
   return {
     id: null,
-    city,
-    source,
+    city: options.city,
+    source: options.source,
+    lat: options.lat,
+    lon: options.lon,
+    type: 0,
     forecast_time: rawData.date,
-    lat,
-    lon,
     temp_max: rawData.tempMax,
     temp_min: rawData.tempMin,
     temp: (Number(rawData.tempMax) + Number(rawData.tempMin)) / 2,
     humidity: rawData.humidity,
-    // wind_speed: rawData.windSpeedDay,
-    // wind_direction: rawData.wind360Day,
     precip: rawData.precip,
-    // precip_prob: null,
     pressure: rawData.pressure,
-    // cloud_cover: rawData.cloud,
-    // visibility: rawData.vis,
-    // uv_index: rawData.uvIndex,
-    // dew: null,
-    // wind_gust: null,
-    // wind_scale: rawData.windScaleDay,
-    is_valid,
     sunrise: rawData.sunrise,
     sunset: rawData.sunset,
-    // weather_text: rawData.textDay,
-    type
+    
   };
 }
-function mapHfWeatherDataDays1(rawData, options = {}) {
-  const {
-    city = null,
-    lat = null,
-    lon = null,
-    source = null,
-    is_valid = 1,
-    type = 1
-  } = options;
+function mapHfWeatherDataDays1(rawData, options:optionsInterface) {
   return {
     id: null,
     city,
@@ -298,26 +262,14 @@ function mapHfWeatherDataDays1(rawData, options = {}) {
     cloud_cover: rawData.cloud,
     visibility: rawData.vis,
     uv_index: rawData.uvIndex,
-    dew: null,
-    wind_gust: null,
-    is_valid,
     sunrise: rawData.sunrise,
     sunset: rawData.sunset,
     weather_text: rawData.textDay,
-    type
   };
 }
 
 // vcAPI映射
-function mapVcWeatherDataDays0(rawData, options = {}) {
-  const {
-    city = null,
-    lat = null,
-    lon = null,
-    source = null,
-    is_valid = 1,
-    type = 0,
-  } = options;
+function mapVcWeatherDataDays0(rawData, options:optionsInterface) {
   return {
     id: null,
     city,
@@ -347,7 +299,7 @@ function mapVcWeatherDataDays0(rawData, options = {}) {
     type
   };
 }
-function mapVcWeatherDataDays1(rawData, options = {}) {
+function mapVcWeatherDataDays1(rawData, options:optionsInterface) {
   const {
     city = null,
     lat = null,

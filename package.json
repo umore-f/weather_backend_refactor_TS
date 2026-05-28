@@ -9,8 +9,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
+    "@types/sequelize": "^4.28.20",
     "async-mutex": "^0.5.0",
     "axios": "^1.13.6",
     "bcryptjs": "^3.0.3",

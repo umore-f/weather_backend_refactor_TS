@@ -1,6 +1,6 @@
-const axios = require('axios');
-const { City } = require('../models'); 
-const  syncCityData  = require('../services/fetcher/city')
+import axios from 'axios';
+import { City } from '../models/city.js'; 
+import syncCityData from '../services/fetcher/city.js';
 require('dotenv').config({path:'../.env'});
 
 // 城市列表
@@ -13,13 +13,13 @@ const cityList = [
 ];
 
 // 并发控制函数：每次最多并发 N 个请求
-async function runBatch(cities, concurrency = 5) {
-    const results = [];
+async function runBatch(cities:string[], concurrency = 5) {
+    const results:string[] = [];
     for (let i = 0; i < cities.length; i += concurrency) {
         const batch = cities.slice(i, i + concurrency);
         console.log(`正在处理批次 ${i / concurrency + 1}, 城市: ${batch.join(', ')}`);
 
-        const promises = batch.map(city => syncCityData(city).catch(err => null)); // 捕获单个错误，不影响批次
+        const promises = batch.map(city => syncCityData(city).catch(() => null)); // 捕获单个错误，不影响批次
         const batchResults = await Promise.allSettled(promises); // 使用 allSettled 获取每个结果状态
 
         batchResults.forEach((result, index) => {
